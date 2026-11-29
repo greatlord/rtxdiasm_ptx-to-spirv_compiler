@@ -1130,6 +1130,7 @@ void emit_prelude(ctx_t *c) {
         put(c, &c->types, 6); // StorageClass Private
         put(c, &c->types, arr);
         c->lo_vars[i] = nid(c);
+        c->lo_words[i] = (uint32_t)words;
         put(c, &c->types, (4u << 16) | S_Variable);
         put(c, &c->types, tpa);
         put(c, &c->types, c->lo_vars[i]);

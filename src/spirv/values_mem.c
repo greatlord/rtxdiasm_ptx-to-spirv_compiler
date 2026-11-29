@@ -575,6 +575,29 @@ uint32_t lo_addr_ptr(ctx_t *c, spv_blob_t *b, int var, uint32_t off) {
     }
     uint32_t word = nid(c);
     emit_arith(c, b, S_ShrL, c->t_u64, word, off, const_u64(c, 2));
+    if (getenv("ACUDA_CLAMP_LOCAL") && var >= 0 &&
+        var < ACUDA_MAX_LOCALS && c->lo_words[var]) {
+        // Bound the dynamic .local index.  An out-of-range index is UB in
+        // SPIR-V: it lands in other Private storage, which can corrupt loop
+        // state and hang a kernel without any memory fault.  Clamping makes
+        // the access defined, so an index overflow shows up as "clamping
+        // fixed the hang" instead of silent corruption.
+        uint32_t len = c->lo_words[var];
+        uint32_t in = nid(c);
+        put(c, b, (5u << 16) | S_ULessThan);
+        put(c, b, c->t_bool);
+        put(c, b, in);
+        put(c, b, word);
+        put(c, b, const_u64(c, len));
+        uint32_t cl = nid(c);
+        put(c, b, (6u << 16) | S_Select);
+        put(c, b, c->t_u64);
+        put(c, b, cl);
+        put(c, b, in);
+        put(c, b, word);
+        put(c, b, const_u64(c, (uint64_t)(len - 1)));
+        word = cl;
+    }
     uint32_t ptr = nid(c);
     put(c, b, (5u << 16) | S_AccessChain);
     put(c, b, c->t_ptr_priv_u32);

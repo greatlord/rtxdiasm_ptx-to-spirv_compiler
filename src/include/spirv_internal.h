@@ -336,6 +336,7 @@ typedef struct {
     uint32_t t_ptr_priv_u32; // pointer Private u32 (local element access)
 #define ACUDA_MAX_LOCALS 64
     uint32_t lo_vars[ACUDA_MAX_LOCALS];
+    uint32_t lo_words[ACUDA_MAX_LOCALS]; // declared length, for bound checks
     uint32_t fn_id;
     uint32_t v_tid, v_ntid, v_ctaid, v_nctaid, v_subid;
     int uses_frnd; // module has directed-rounding add/mul
